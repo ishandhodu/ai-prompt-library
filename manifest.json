@@ -1,8 +1,11 @@
 {
   "manifest_version": 3,
   "name": "AI Prompt Library",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Offers to save your long prompts on AI sites into a library you can search.",
+  "permissions": [
+    "storage"
+  ],
   "content_scripts": [
     {
       "matches": [
@@ -12,7 +15,9 @@
         "https://gemini.google.com/*",
         "https://elevenlabs.io/*"
       ],
-      "js": ["content.js"]
+      "js": [
+        "content.js"
+      ]
     }
   ]
 }
