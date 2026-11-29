@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>AI Prompt Library</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header>
+    <img src="icons/icon-48.png" alt="">
+    <div>
+      <h1>Prompt Library</h1>
+      <p id="count">0 prompts</p>
+    </div>
+  </header>
+
+  <!-- Shown only when the current tab is not one of the five AI sites. -->
+  <p id="note" class="note" hidden>Saving works on ChatGPT, Claude, Perplexity, Gemini and ElevenLabs.</p>
+
+  <div class="filters">
+    <input id="search" type="search" placeholder="Search prompts">
+    <div class="row">
+      <select id="category">
+        <option value="">All categories</option>
+        <option>Work</option>
+        <option>School</option>
+        <option>Creative</option>
+        <option>Other</option>
+      </select>
+      <select id="date">
+        <option value="">Any time</option>
+        <option value="1">Today</option>
+        <option value="7">Last 7 days</option>
+        <option value="30">Last 30 days</option>
+      </select>
+    </div>
+  </div>
+
+  <p id="empty" class="empty" hidden>No prompts saved yet. Write a prompt over 50 words on ChatGPT, Claude, Perplexity, Gemini or ElevenLabs to save it.</p>
+  <p id="nomatch" class="empty" hidden>No prompts match your search.</p>
+
+  <ul id="list"></ul>
+
+  <script src="popup.js"></script>
+</body>
+</html>
