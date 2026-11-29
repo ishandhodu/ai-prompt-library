@@ -145,15 +145,16 @@ const message = make("div", "msg");
 card.append(head, label, chips, row, message);
 shadow.append(style, card);
 
-// Show the card. Some sites redraw the whole page and throw out anything we added,
-// so we put the card back on the page every time we show it.
+// Show the card. It goes on the <html> element, not <body>: sites like ChatGPT redraw
+// <body> after loading and throw out anything we added there, which made the card
+// vanish until the next keystroke. Nothing redraws <html>, so the card stays put.
 function showCard(words) {
   meta.textContent = words + " words · " + location.hostname;
-  if (!document.body.contains(host)) {
+  if (!host.isConnected) {
     message.textContent = "";
     saveButton.textContent = "Save prompt";
     saveButton.classList.remove("done");
-    document.body.appendChild(host);
+    document.documentElement.appendChild(host);
   }
 }
 

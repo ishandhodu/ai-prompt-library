@@ -10,7 +10,7 @@ chrome.permissions.onAdded.addListener(async (permissions) => {
     try {
       // Run the save card on every future visit to this site.
       await chrome.scripting.registerContentScripts([
-        { id: "site:" + origin, matches: [origin], js: FILES, runAt: "document_idle" },
+        { id: "site:" + origin, matches: [origin], js: FILES, runAt: "document_start" },
       ]);
     } catch (error) {
       console.log("[AI Prompt Library] already registered:", origin);
