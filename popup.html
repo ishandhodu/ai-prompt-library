@@ -14,19 +14,16 @@
     </div>
   </header>
 
-  <!-- Shown only when the current tab is not one of the five AI sites. -->
-  <p id="note" class="note" hidden>Saving works on ChatGPT, Claude, Perplexity, Gemini and ElevenLabs.</p>
+  <!-- About the current tab: filled in by checkTab() in popup.js. -->
+  <div id="site" class="note" hidden>
+    <span id="siteText"></span>
+    <button id="siteButton" hidden></button>
+  </div>
 
   <div class="filters">
     <input id="search" type="search" placeholder="Search prompts">
     <div class="row">
-      <select id="category">
-        <option value="">All categories</option>
-        <option>Work</option>
-        <option>School</option>
-        <option>Creative</option>
-        <option>Other</option>
-      </select>
+      <select id="category"></select>
       <select id="date">
         <option value="">Any time</option>
         <option value="1">Today</option>
@@ -36,11 +33,22 @@
     </div>
   </div>
 
+  <details id="manage">
+    <summary>Edit categories</summary>
+    <div id="categoryList" class="cats"></div>
+    <form id="addForm" class="row">
+      <input id="newCategory" type="text" placeholder="New category" maxlength="40">
+      <button type="submit">Add</button>
+    </form>
+    <p id="categoryMsg" class="msg"></p>
+  </details>
+
   <p id="empty" class="empty" hidden>No prompts saved yet. Write a prompt over 50 words on ChatGPT, Claude, Perplexity, Gemini or ElevenLabs to save it.</p>
   <p id="nomatch" class="empty" hidden>No prompts match your search.</p>
 
   <ul id="list"></ul>
 
+  <script src="shared.js"></script>
   <script src="popup.js"></script>
 </body>
 </html>

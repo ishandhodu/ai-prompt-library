@@ -1,9 +1,9 @@
-// Runs on the five AI sites in manifest.json.
+// Runs on the five AI sites in manifest.json, and on any site you turn on from the popup.
+// shared.js loads first, so DEFAULT_CATEGORIES and loadCategories() are available here.
 // Watches the box you type in. Once a prompt is over 50 words, it shows a
 // "Save this prompt?" card. Saving stores the prompt in chrome.storage.local.
 
 const MIN_WORDS = 50; // the card appears when a prompt has MORE than this many words
-const CATEGORIES = ["Work", "School", "Creative", "Other"];
 
 // Count words: split the text on runs of spaces or line breaks, ignore empty pieces.
 function countWords(text) {
@@ -111,16 +111,29 @@ head.append(icon, headText, closeButton);
 
 const label = make("div", "label", "Category");
 const chips = make("div", "chips");
-let category = CATEGORIES[0]; // the category picked right now
-for (const name of CATEGORIES) {
-  const chip = make("button", "chip", name);
-  if (name === category) chip.classList.add("on");
-  chip.addEventListener("click", () => {
-    category = name;
-    for (const c of chips.children) c.classList.toggle("on", c === chip);
-  });
-  chips.appendChild(chip);
+let category = DEFAULT_CATEGORIES[0]; // the category picked right now
+
+// Draw one button per category. Called at the start and whenever you edit categories in the popup.
+function drawChips(names) {
+  if (!names.includes(category)) category = names[0];
+  chips.textContent = "";
+  for (const name of names) {
+    const chip = make("button", "chip", name);
+    if (name === category) chip.classList.add("on");
+    chip.addEventListener("click", () => {
+      category = name;
+      for (const c of chips.children) c.classList.toggle("on", c === chip);
+    });
+    chips.appendChild(chip);
+  }
 }
+drawChips(DEFAULT_CATEGORIES);
+loadCategories().then(drawChips);
+
+// When you add or remove a category in the popup, update the buttons right away.
+chrome.storage.onChanged.addListener((changes) => {
+  if (changes.categories) drawChips(changes.categories.newValue || DEFAULT_CATEGORIES);
+});
 
 const row = make("div", "row");
 const saveButton = make("button", "save", "Save prompt");
