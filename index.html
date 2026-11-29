@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Prompt Library</title>
+  <link rel="icon" href="icons/icon-32.png">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; background: #fafafa; color: #111;
+      font: 16px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    main { max-width: 720px; margin: 0 auto; padding: 56px 24px 72px; }
+    .hero { display: flex; align-items: center; gap: 18px; margin-bottom: 20px; }
+    .hero img { width: 72px; height: 72px; background: #fff; border: 1px solid #e6e6e6; border-radius: 18px; padding: 8px; }
+    h1 { margin: 0; font-size: 34px; letter-spacing: -0.02em; }
+    .tag { margin: 0; color: #666; }
+    .wish { font-size: 19px; border-left: 3px solid #111; padding-left: 14px; margin: 28px 0; }
+    h2 { font-size: 20px; margin: 40px 0 12px; }
+    .card { background: #fff; border: 1px solid #e6e6e6; border-radius: 14px; padding: 18px 22px; }
+    ul, ol { padding-left: 22px; margin: 0; }
+    li { margin: 6px 0; }
+    code { background: #f0f0f0; padding: 1px 6px; border-radius: 5px; font-size: 14px; }
+    .buttons { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+    .btn {
+      display: inline-block; padding: 10px 18px; border-radius: 10px; text-decoration: none;
+      background: #111; color: #fff; font-weight: 600;
+    }
+    .btn.light { background: #fff; color: #111; border: 1px solid #ddd; }
+    footer { margin-top: 48px; color: #888; font-size: 14px; }
+    @media (prefers-color-scheme: dark) {
+      body { background: #141414; color: #f2f2f2; }
+      .tag, footer { color: #999; }
+      .wish { border-color: #fff; }
+      .card { background: #1e1e1e; border-color: #333; }
+      code { background: #2a2a2a; }
+      .btn { background: #fff; color: #111; }
+      .btn.light { background: #1e1e1e; color: #f2f2f2; border-color: #3a3a3a; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="hero">
+      <img src="icons/icon-128.png" alt="AI Prompt Library robot icon">
+      <div>
+        <h1>AI Prompt Library</h1>
+        <p class="tag">A Chrome extension that saves your best prompts.</p>
+      </div>
+    </div>
+
+    <p class="wish">I wish my browser would offer to save my long prompts into a library I can search and sort by category when I am on ChatGPT, Claude, Perplexity, Gemini, ElevenLabs, or any other AI tool I turn it on for.</p>
+
+    <p>Built for people who use AI to build things. At my startup, Ivy Devs, a good prompt can produce an amazing website or automation, and then it gets lost in old chats. This keeps it.</p>
+
+    <div class="buttons">
+      <a class="btn" href="https://github.com/ishandhodu/ai-prompt-library/archive/refs/heads/main.zip">Download ZIP</a>
+      <a class="btn light" href="https://github.com/ishandhodu/ai-prompt-library">View on GitHub</a>
+    </div>
+
+    <h2>What it does</h2>
+    <div class="card">
+      <ul>
+        <li>When a prompt you are writing passes <strong>50 words</strong>, a card offers to save it with a category.</li>
+        <li>Click the robot icon for your library: newest first, search by keyword, filter by category and date.</li>
+        <li>Click a prompt to copy it.</li>
+        <li>Add your own categories in the popup, no code needed.</li>
+        <li>Runs on ChatGPT, Claude, Perplexity, Gemini and ElevenLabs. Turn it on for any other AI site from the popup, and Chrome asks your permission first.</li>
+        <li>No account, no server. Your prompts stay in your browser.</li>
+      </ul>
+    </div>
+
+    <h2>Install</h2>
+    <div class="card">
+      <ol>
+        <li>On the <a href="https://github.com/ishandhodu/ai-prompt-library">GitHub repo</a>, click <strong>Code</strong>, then <strong>Download ZIP</strong> (or use the button above).</li>
+        <li>Unzip it.</li>
+        <li>Open <code>chrome://extensions</code> in Chrome.</li>
+        <li>Turn on <strong>Developer mode</strong> (top right).</li>
+        <li>Click <strong>Load unpacked</strong> and pick the unzipped folder that holds <code>manifest.json</code>.</li>
+        <li>Optional: pin <strong>AI Prompt Library</strong> from the puzzle-piece menu.</li>
+      </ol>
+    </div>
+
+    <footer>Mini Project 4 · OIM3690 · Ishan Dhodapkar</footer>
+  </main>
+</body>
+</html>
