@@ -25,7 +25,7 @@ Only these five sites. The extension reads what I type in the prompt box, so it 
 ## What the user does
 
 1. Writes a prompt on one of the five sites.
-2. Once the prompt is longer than 50 words, a small "Save this prompt?" box appears next to the prompt box, with a category menu (Work, School, Creative, Other) and a **Save** button.
+2. Once the prompt is longer than 50 words, a small "Save this prompt?" box appears in the bottom-right corner of the page, with a category menu (Work, School, Creative, Other) and a **Save** button.
 3. Picks a category and clicks **Save**, or ignores the box and keeps going. Short prompts, like a quick question, never trigger it.
 4. Clicks the extension icon to open the popup: a drop-down list of saved prompts, newest first.
 5. In the popup, searches by keyword, filters by category or date, and clicks a prompt to copy it.
@@ -70,7 +70,7 @@ On a site outside the five, no save box appears. The popup still opens and shows
 
 It refuses an empty prompt and a prompt already saved.
 
-**Test:** Type 49 words on chatgpt.com: no save box. Type one more: the box appears. Save it, then click Save again without changing it: it says "Already saved" and the library still has one copy. Delete the text and try to save: it says "Nothing to save."
+**Test:** Type 50 words on chatgpt.com: no save box. Type one more: the box appears in the bottom-right corner. Save it, then click Save again without changing it: it says "Already saved" and the library still has one copy. Delete all the text: the box disappears, so an empty prompt cannot be saved.
 
 ## What I do not know yet
 
