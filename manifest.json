@@ -1,0 +1,18 @@
+{
+  "manifest_version": 3,
+  "name": "AI Prompt Library",
+  "version": "0.1.0",
+  "description": "Offers to save your long prompts on AI sites into a library you can search.",
+  "content_scripts": [
+    {
+      "matches": [
+        "https://chatgpt.com/*",
+        "https://claude.ai/*",
+        "https://www.perplexity.ai/*",
+        "https://gemini.google.com/*",
+        "https://elevenlabs.io/*"
+      ],
+      "js": ["content.js"]
+    }
+  ]
+}
