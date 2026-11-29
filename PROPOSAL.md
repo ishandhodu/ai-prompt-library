@@ -97,3 +97,41 @@ It refuses an empty prompt and a prompt already saved. It also refuses an empty 
 - How to find the prompt box on each of the five sites, since each one builds its page differently.
 - How to ask for permission on one site at a time, instead of asking for every website at install.
 - What happens to saved prompts when I remove their category. My plan: they keep the old category name and still show under All categories.
+
+---
+
+# Version 2 (after the showcase submission)
+
+Built on the `features` branch, so `main` stays as submitted.
+
+## New features
+
+1. **Edit and delete prompts.** Each prompt in the library has Edit (text, category, note) and Delete, which asks once more before deleting.
+2. **Export and import.** Export downloads every prompt and category as a JSON file. Import reads one back and skips prompts already saved. This is my backup, since removing the extension erases its storage, and a way to share prompts with my team.
+3. **Save any prompt with a shortcut.** Cmd+Shift+S (Ctrl+Shift+S on Windows) opens the save card for the prompt I am writing, even under 50 words.
+4. **Use a prompt.** A Use button puts the saved prompt into the prompt box of the AI site in the current tab, replacing what is there.
+5. **Save the result with the prompt.** The card has an optional note ("What did it make?"). The extension also keeps the link to the chat, updated once the site gives the new chat its own address.
+6. **Favorites and most used.** A star pins a prompt to the top. Copy and Use count as a use, and the library can sort by most used.
+7. **Side panel.** The library can open in Chrome's side panel, so it stays open beside the AI site while I work.
+
+## New states and their tests
+
+**In use (edit and delete):** Click Edit on a prompt, change a word and the category, click Save: the prompt shows the change. Click Delete: it asks "Delete?"; click again: the prompt is gone and the count drops by one.
+
+**In use (export and import):** Click Export: a file named `ai-prompt-library-<date>.json` downloads. Delete one prompt, then Import that file: the deleted prompt comes back, and the message says how many were added and how many were already saved.
+
+**Invalid input (import):** Import a file that is not a prompt library export (any other JSON or a text file): it says "That file is not a prompt library export." Nothing changes.
+
+**In use (shortcut):** On chatgpt.com type a 10-word prompt and press Cmd+Shift+S: the save card appears. Save it: it is in the library.
+
+**Invalid input (shortcut):** Press Cmd+Shift+S with an empty prompt box: the card says "Nothing to save."
+
+**In use (Use):** On claude.ai open the library and click Use on a prompt: the prompt box now holds that prompt, and its use count goes up by one.
+
+**Cannot run (Use):** On wikipedia.org click Use: it copies the prompt instead and says "Copied. Use works on the AI sites."
+
+**In use (result):** On chatgpt.com in a new chat, write a long prompt, add the note "test note", save, then send it. In the library the prompt shows the note and an "Open chat" link that opens that chat.
+
+**In use (favorites and most used):** Star a prompt: it moves to the top. Use another prompt twice and pick "Most used": that one is first after the starred ones.
+
+**In use (side panel):** Click "Open side panel" in the popup: the library opens in the side panel and stays open while I click around the page. Saving a new prompt shows up in the panel without reopening it.

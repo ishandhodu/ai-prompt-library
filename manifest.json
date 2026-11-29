@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "AI Prompt Library",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "description": "Offers to save your long prompts on AI sites into a library you can search.",
   "icons": {
     "16": "icons/icon-16.png",
@@ -19,13 +19,26 @@
     },
     "default_popup": "popup.html"
   },
+  "side_panel": {
+    "default_path": "popup.html"
+  },
+  "commands": {
+    "save-prompt": {
+      "suggested_key": {
+        "default": "Ctrl+Shift+S",
+        "mac": "Command+Shift+S"
+      },
+      "description": "Save the prompt you are writing"
+    }
+  },
   "background": {
     "service_worker": "background.js"
   },
   "permissions": [
     "storage",
     "activeTab",
-    "scripting"
+    "scripting",
+    "sidePanel"
   ],
   "optional_host_permissions": [
     "https://*/*"

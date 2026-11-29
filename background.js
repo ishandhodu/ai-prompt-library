@@ -37,3 +37,15 @@ chrome.permissions.onRemoved.addListener(async (permissions) => {
     console.log("[AI Prompt Library] nothing to unregister:", ids);
   }
 });
+
+// The Cmd+Shift+S shortcut (set in manifest.json under "commands"):
+// tell the page to show the save card, at any prompt length.
+chrome.commands.onCommand.addListener(async (command, tab) => {
+  if (command !== "save-prompt" || !tab) return;
+  try {
+    await chrome.tabs.sendMessage(tab.id, { type: "show-save-card" });
+  } catch (error) {
+    // No save card on this page: not one of the AI sites, or a site not turned on.
+    console.log("[AI Prompt Library] shortcut: the extension is not running on this page");
+  }
+});
