@@ -112,7 +112,9 @@ function drawPrompt(p) {
   if (p.note) item.appendChild(make("p", "noteText", p.note));
 
   const meta = make("div", "meta");
-  meta.append(make("span", "tag", p.category));
+  const tag = make("span", "tag", p.category);
+  paintCategory(tag, p.category);
+  meta.append(tag);
   const uses = p.uses ? " · used " + p.uses + "×" : "";
   meta.append(make("span", "", p.site + " · " + shortDate(p.date) + uses));
   item.appendChild(meta);
@@ -283,6 +285,7 @@ function drawCategories() {
   categoryList.textContent = "";
   for (const name of categories) {
     const chip = make("span", "cat", name);
+    paintCategory(chip, name);
     const remove = make("button", "", "×");
     remove.title = "Remove " + name;
     remove.addEventListener("click", () => removeCategory(name));

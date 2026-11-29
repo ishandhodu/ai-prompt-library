@@ -1,4 +1,44 @@
-/* Same look as the save card on the page: black and white, rounded, quiet. */
+/* Apple-style: black and white first, color only as accents.
+   Light: soft grey page, white cards. Dark: black page, dark grey cards. */
+
+:root {
+  --bg: #f2f2f7;
+  --card: #ffffff;
+  --text: #000000;
+  --secondary: #8e8e93;
+  --line: #e5e5ea;
+  --fill: rgba(120, 120, 128, 0.12);
+  --fill-hover: rgba(120, 120, 128, 0.2);
+  --strong: #000000;       /* main buttons: black in light mode */
+  --on-strong: #ffffff;
+  --accent: #007aff;       /* blue: Use, links, focus */
+  --star: #ff9f0a;         /* orange: favorites */
+  --danger: #ff3b30;       /* red: delete */
+  --ok: #34c759;           /* green: done */
+  --note-bg: rgba(255, 159, 10, 0.12);
+  --note-text: #a15c00;
+  --chevron: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'><path d='M1 1l4 4 4-4' fill='none' stroke='%238e8e93' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/></svg>");
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #000000;
+    --card: #1c1c1e;
+    --text: #ffffff;
+    --secondary: #8e8e93;
+    --line: #38383a;
+    --fill: rgba(120, 120, 128, 0.24);
+    --fill-hover: rgba(120, 120, 128, 0.36);
+    --strong: #ffffff;     /* main buttons: white in dark mode */
+    --on-strong: #000000;
+    --accent: #0a84ff;
+    --star: #ff9f0a;
+    --danger: #ff453a;
+    --ok: #30d158;
+    --note-bg: rgba(255, 159, 10, 0.16);
+    --note-text: #ffb340;
+  }
+}
 
 * { box-sizing: border-box; }
 
@@ -7,105 +47,134 @@ body {
   max-height: 580px;
   margin: 0;
   padding: 14px;
-  background: #fff;
-  color: #111;
-  font: 14px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  font: 14px/1.4 -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
 }
 /* In the side panel, fill the panel instead of the fixed popup size. */
 body.panel { width: auto; max-height: none; }
 
+/* ---------- Header ---------- */
+
 header { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
-header img { width: 36px; height: 36px; border-radius: 9px; background: #f4f4f4; padding: 3px; }
+header img { width: 38px; height: 38px; border-radius: 10px; background: #fff; padding: 4px; box-shadow: 0 0 0 1px var(--line); }
 .grow { flex: 1; min-width: 0; }
-h1 { margin: 0; font-size: 16px; font-weight: 650; }
-#count { margin: 0; font-size: 12px; color: #777; }
+h1 { margin: 0; font-size: 17px; font-weight: 700; letter-spacing: -0.01em; }
+#count { margin: 0; font-size: 12px; color: var(--secondary); }
+
+/* ---------- Buttons ---------- */
 
 button {
-  border: 1px solid #ddd; border-radius: 8px; padding: 5px 10px; cursor: pointer;
-  background: #fff; color: #111; font: inherit; font-size: 12px;
+  border: 0; border-radius: 8px; padding: 6px 11px; cursor: pointer;
+  background: var(--fill); color: var(--text); font: inherit; font-size: 12px; font-weight: 500;
+  transition: background 0.12s, opacity 0.12s;
 }
-button:hover { border-color: #111; }
-button.primary, form button, .note button, #exportButton, #importButton {
-  background: #111; color: #fff; border-color: #111; font-weight: 600;
-}
-button.primary:hover, form button:hover { background: #333; }
-button.ghost { background: none; color: #555; }
-button.danger:hover { border-color: #b42318; color: #b42318; }
+button:hover { background: var(--fill-hover); }
+button:active { opacity: 0.7; }
 button[hidden] { display: none; }
 
+/* Main buttons (Add, Save, Export, Import): black or white. */
+form button, #exportButton, #importButton, li.editing .primary {
+  background: var(--strong); color: var(--on-strong); font-weight: 600;
+}
+form button:hover, #exportButton:hover, #importButton:hover, li.editing .primary:hover { opacity: 0.85; background: var(--strong); }
+
+/* The one blue button: Use, and Turn on for this site. */
+button.primary, .note button { background: var(--accent); color: #fff; font-weight: 600; }
+button.primary:hover, .note button:hover { background: var(--accent); opacity: 0.85; }
+
+button.ghost { background: none; color: var(--accent); padding: 6px 4px; font-weight: 500; }
+button.ghost:hover { background: none; opacity: 0.7; }
+
+button.danger { color: var(--danger); }
+
+/* ---------- Site note ---------- */
+
 .note {
-  margin: 0 0 12px; padding: 8px 10px; border-radius: 9px;
-  background: #fff8e6; color: #7a5a00; font-size: 12px;
+  margin: 0 0 12px; padding: 9px 11px; border-radius: 12px;
+  background: var(--note-bg); color: var(--note-text); font-size: 12px;
   display: flex; align-items: center; justify-content: space-between; gap: 8px;
 }
 .note[hidden] { display: none; }
 
-.filters { display: grid; gap: 8px; margin-bottom: 12px; }
+/* ---------- Search and filters ---------- */
+
+.filters { display: grid; gap: 8px; margin-bottom: 10px; }
 .row { display: flex; gap: 8px; }
+.filters .row { display: grid; grid-template-columns: 1.35fr 1fr 1fr; gap: 6px; }
+
 input, select, textarea {
-  width: 100%; padding: 8px 10px; border: 1px solid #ddd; border-radius: 9px;
-  background: #fff; color: #111; font: inherit; font-size: 13px;
+  width: 100%; min-width: 0; padding: 8px 10px; border: 1px solid transparent; border-radius: 10px;
+  background: var(--card); color: var(--text); font: inherit; font-size: 13px;
 }
-input:focus, select:focus, textarea:focus { outline: none; border-color: #111; }
+input::placeholder, textarea::placeholder { color: var(--secondary); }
+input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.18); }
 textarea { resize: vertical; }
 
-details { margin-bottom: 10px; font-size: 13px; }
-summary { cursor: pointer; color: #555; margin-bottom: 8px; }
+/* Drop-downs: our own chevron and room for it, and long names end in "…" instead of spilling. */
+select {
+  appearance: none; -webkit-appearance: none; cursor: pointer;
+  padding-right: 26px;
+  background-image: var(--chevron); background-repeat: no-repeat; background-position: right 10px center;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+
+/* ---------- Edit categories and Backup ---------- */
+
+details { margin-bottom: 8px; font-size: 13px; }
+summary { cursor: pointer; color: var(--secondary); padding: 4px 0; list-style: none; }
+summary::-webkit-details-marker { display: none; }
+summary::before { content: "›"; display: inline-block; width: 14px; transition: transform 0.15s; }
+details[open] summary::before { transform: rotate(90deg); }
+details[open] { background: var(--card); border-radius: 12px; padding: 6px 10px 10px; }
+details[open] summary { margin-bottom: 8px; }
+
 .cats { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
 .cat {
   display: inline-flex; align-items: center; gap: 2px; padding: 3px 4px 3px 10px;
-  border: 1px solid #ddd; border-radius: 999px; font-size: 12px;
+  border-radius: 999px; font-size: 12px; font-weight: 500;
+  background: var(--tint-bg, var(--fill)); color: var(--tint, var(--text));
 }
-.cat button { border: 0; background: none; color: #999; font-size: 14px; line-height: 1; padding: 0 4px; }
-.cat button:hover { color: #b42318; }
-.msg { margin: 6px 0 0; font-size: 12px; color: #777; min-height: 16px; }
+.cat button { background: none; color: inherit; opacity: 0.6; font-size: 14px; line-height: 1; padding: 0 4px; }
+.cat button:hover { background: none; opacity: 1; }
+.msg { margin: 6px 0 0; font-size: 12px; color: var(--secondary); min-height: 16px; }
 
-.empty { color: #777; font-size: 13px; text-align: center; padding: 24px 12px; margin: 0; }
+.empty { color: var(--secondary); font-size: 13px; text-align: center; padding: 24px 12px; margin: 0; }
 
-ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-li { border: 1px solid #e6e6e6; border-radius: 12px; padding: 10px 12px; }
-li:hover { border-color: #bbb; }
-li.editing { display: grid; gap: 8px; border-color: #111; }
+/* ---------- Prompt cards ---------- */
+
+ul { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 8px; }
+li { background: var(--card); border-radius: 14px; padding: 12px 12px 10px; }
+li.editing { display: grid; gap: 8px; box-shadow: 0 0 0 2px var(--accent); }
+li.editing input, li.editing select, li.editing textarea { background: var(--bg); }
 
 .top { display: flex; gap: 8px; align-items: flex-start; }
 .text {
-  flex: 1; margin: 0 0 6px; font-size: 13px; white-space: pre-wrap; cursor: pointer;
+  flex: 1; margin: 0 0 8px; font-size: 13px; white-space: pre-wrap; cursor: pointer;
   /* show the first 3 lines; click to show all */
   display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
 }
 .text.open { display: block; }
-.star { border: 0; background: none; padding: 0 2px; font-size: 18px; line-height: 1; color: #bbb; }
-.star.on { color: #e3a008; }
-.star:hover { color: #e3a008; }
+.star { background: none; padding: 0 2px; font-size: 18px; line-height: 1; color: var(--secondary); opacity: 0.6; }
+.star:hover { background: none; color: var(--star); opacity: 1; }
+.star.on { color: var(--star); opacity: 1; }
 
-.noteText { margin: 0 0 6px; font-size: 12px; color: #555; font-style: italic; }
+.noteText { margin: 0 0 8px; font-size: 12px; color: var(--secondary); }
+.noteText::before { content: "↳ "; }
 
-.meta { display: flex; align-items: center; gap: 6px; font-size: 11px; color: #777; margin-bottom: 8px; }
-.tag { background: #111; color: #fff; border-radius: 999px; padding: 2px 8px; font-weight: 600; }
+.meta { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--secondary); margin-bottom: 10px; }
+.tag {
+  border-radius: 999px; padding: 2px 8px; font-weight: 600;
+  background: var(--tint-bg, var(--fill)); color: var(--tint, var(--text));
+}
 
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-.actions a { font-size: 12px; color: #111; }
-.status { margin-left: auto; font-size: 11px; color: #1a7f37; font-weight: 600; }
+.actions a { font-size: 12px; color: var(--accent); text-decoration: none; padding: 0 4px; }
+.actions a:hover { opacity: 0.7; }
+.status { margin-left: auto; font-size: 11px; color: var(--ok); font-weight: 600; }
 
 @media (prefers-color-scheme: dark) {
-  body { background: #1e1e1e; color: #f2f2f2; }
-  header img { background: #fff; }
-  #count, .meta, .empty, .msg { color: #9a9a9a; }
-  button { background: #1e1e1e; color: #f2f2f2; border-color: #3a3a3a; }
-  button:hover { border-color: #fff; }
-  button.primary, form button, .note button, #exportButton, #importButton { background: #fff; color: #111; border-color: #fff; }
-  button.primary:hover, form button:hover { background: #ddd; }
-  button.ghost { background: none; color: #aaa; }
-  .note { background: #3a2f10; color: #f0d58a; }
-  summary { color: #aaa; }
-  .cat { border-color: #3a3a3a; }
-  input, select, textarea { background: #1e1e1e; color: #f2f2f2; border-color: #3a3a3a; }
-  input:focus, select:focus, textarea:focus { border-color: #fff; }
-  li { border-color: #333; }
-  li:hover { border-color: #555; }
-  li.editing { border-color: #fff; }
-  .noteText { color: #bbb; }
-  .tag { background: #fff; color: #111; }
-  .actions a { color: #f2f2f2; }
-  .status { color: #3fb950; }
+  .cat, .tag { color: var(--tint-dark, var(--text)); }
+  input:focus, select:focus, textarea:focus { box-shadow: 0 0 0 3px rgba(10, 132, 255, 0.3); }
 }
