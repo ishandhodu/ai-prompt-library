@@ -84,6 +84,23 @@ Every test from [PROPOSAL.md](PROPOSAL.md), run on a copy installed from the ZIP
 | Invalid input (categories) | Click Add with an empty name, then add "work". | Passed. "Type a name first." then "That category already exists." |
 | Invalid input (permission) | On wikipedia.org, click Turn on for this site, then Deny. | Passed. The popup said "Not turned on," and no card appeared. |
 
+### Version 2
+
+Run on a copy installed from the `features` branch ZIP, after removing the copy I built from.
+
+| State | Test | What happened |
+|---|---|---|
+| In use (edit and delete) | Edit a prompt's text and category, Save. Click Delete twice. | Passed. The change showed; "Delete?" appeared, then the prompt was gone and the count dropped by one. |
+| In use (export and import) | Export, delete a prompt, Import the file in the side panel. | Passed. A file downloaded; the prompt came back with a message saying how many were added and already saved. |
+| Invalid input (import) | Import a file that is not a library export. | Passed. "That file is not a prompt library export." Nothing changed. |
+| In use (shortcut) | Type a 10-word prompt on chatgpt.com, press Cmd+Shift+S, Save. | Passed. The card appeared and the prompt was in the library. |
+| Invalid input (shortcut) | Press Cmd+Shift+S with an empty prompt box. | Passed. "Nothing to save." |
+| In use (Use) | On claude.ai, click Use on a prompt. | Passed. The prompt was in the box and its use count went up by one. |
+| Cannot run (Use) | On wikipedia.org, click Use. | Passed. "Copied. Use works on the AI sites." |
+| In use (result) | New chat on chatgpt.com, long prompt, note "test note", save, send. | Passed. The library showed the note, and Open chat opened that chat. |
+| In use (favorites and most used) | Star a prompt; use another twice; pick Most used. | Passed. The starred one stayed on top, the used one came next. |
+| In use (side panel) | Open the side panel, save a prompt on the page. | Passed. It appeared in the panel without reopening it. |
+
 ## User test
 
 **Who:** Viraj Shah, my teammate at Ivy Devs, on their own laptop, installed from this repo's ZIP while I watched without helping.
