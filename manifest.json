@@ -1,8 +1,23 @@
 {
   "manifest_version": 3,
   "name": "AI Prompt Library",
-  "version": "0.2.0",
+  "version": "0.3.1",
   "description": "Offers to save your long prompts on AI sites into a library you can search.",
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+  "action": {
+    "default_title": "AI Prompt Library",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "32": "icons/icon-32.png",
+      "48": "icons/icon-48.png",
+      "128": "icons/icon-128.png"
+    }
+  },
   "permissions": [
     "storage"
   ],
@@ -17,6 +32,20 @@
       ],
       "js": [
         "content.js"
+      ]
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "icons/icon-48.png"
+      ],
+      "matches": [
+        "https://chatgpt.com/*",
+        "https://claude.ai/*",
+        "https://www.perplexity.ai/*",
+        "https://gemini.google.com/*",
+        "https://elevenlabs.io/*"
       ]
     }
   ]

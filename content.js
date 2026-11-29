@@ -1,8 +1,9 @@
 // Runs on the five AI sites in manifest.json.
 // Watches the box you type in. Once a prompt is over 50 words, it shows a
-// "Save this prompt?" box. Saving stores the prompt in chrome.storage.local.
+// "Save this prompt?" card. Saving stores the prompt in chrome.storage.local.
 
-const MIN_WORDS = 50; // the box appears when a prompt has MORE than this many words
+const MIN_WORDS = 50; // the card appears when a prompt has MORE than this many words
+const CATEGORIES = ["Work", "School", "Creative", "Other"];
 
 // Count words: split the text on runs of spaces or line breaks, ignore empty pieces.
 function countWords(text) {
@@ -23,54 +24,128 @@ function isTypingBox(el) {
   return el && (el.tagName === "TEXTAREA" || el.isContentEditable);
 }
 
-// ---------- The "Save this prompt?" box ----------
+// ---------- The "Save this prompt?" card ----------
 
-// Build the box once and keep it hidden until it is needed.
-const saveBox = document.createElement("div");
-saveBox.style.cssText =
-  "position:fixed;right:20px;bottom:100px;z-index:2147483647;display:none;" +
-  "background:#fff;color:#111;border:1px solid #ccc;border-radius:10px;padding:12px;" +
-  "box-shadow:0 4px 16px rgba(0,0,0,.2);font:14px/1.4 system-ui,sans-serif;width:230px;";
+// The card lives inside a "shadow root": a walled-off part of the page.
+// The site's CSS cannot change how our card looks, and our CSS cannot break the site.
+const host = document.createElement("div");
+const shadow = host.attachShadow({ mode: "open" });
 
-const title = document.createElement("div");
-title.textContent = "Save this prompt?";
-title.style.cssText = "font-weight:600;margin-bottom:8px;";
+const style = document.createElement("style");
+style.textContent = `
+  :host { all: initial; }
+  .card {
+    position: fixed; right: 20px; bottom: 110px; z-index: 2147483647;
+    width: 280px; box-sizing: border-box; padding: 14px;
+    background: #fff; color: #111; border: 1px solid #e6e6e6; border-radius: 14px;
+    box-shadow: 0 10px 30px rgba(0,0,0,.12), 0 2px 6px rgba(0,0,0,.06);
+    font: 14px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif;
+    animation: pop .16s ease-out;
+  }
+  @keyframes pop { from { opacity: 0; transform: translateY(8px); } }
+  .head { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+  .head img { width: 32px; height: 32px; border-radius: 8px; background: #f4f4f4; padding: 3px; box-sizing: border-box; }
+  .head .text { flex: 1; min-width: 0; }
+  .title { font-weight: 650; font-size: 14px; }
+  .meta { font-size: 12px; color: #777; }
+  .x { border: 0; background: none; color: #999; font-size: 18px; line-height: 1; cursor: pointer; padding: 4px; border-radius: 6px; }
+  .x:hover { background: #f2f2f2; color: #111; }
+  .label { font-size: 12px; color: #777; margin-bottom: 6px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+  .chip {
+    border: 1px solid #ddd; background: #fff; color: #333; border-radius: 999px;
+    padding: 5px 12px; font: inherit; font-size: 13px; cursor: pointer;
+  }
+  .chip:hover { border-color: #111; }
+  .chip.on { background: #111; color: #fff; border-color: #111; }
+  .row { display: flex; gap: 8px; }
+  .save {
+    flex: 1; border: 0; border-radius: 9px; padding: 9px 12px; cursor: pointer;
+    background: #111; color: #fff; font: inherit; font-weight: 600;
+  }
+  .save:hover { background: #333; }
+  .save.done { background: #1a7f37; }
+  .later { border: 0; background: none; color: #666; font: inherit; cursor: pointer; padding: 9px 10px; border-radius: 9px; }
+  .later:hover { background: #f2f2f2; color: #111; }
+  .msg { font-size: 12px; margin-top: 8px; min-height: 16px; color: #b42318; }
+  .msg.ok { color: #1a7f37; }
 
-const categoryMenu = document.createElement("select");
-categoryMenu.style.cssText = "width:100%;margin-bottom:8px;padding:4px;color:#111;background:#fff;";
-for (const name of ["Work", "School", "Creative", "Other"]) {
-  const option = document.createElement("option");
-  option.value = name;
-  option.textContent = name;
-  categoryMenu.appendChild(option);
+  @media (prefers-color-scheme: dark) {
+    .card { background: #1e1e1e; color: #f2f2f2; border-color: #333; box-shadow: 0 10px 30px rgba(0,0,0,.5); }
+    .head img { background: #fff; }
+    .meta, .label { color: #9a9a9a; }
+    .x:hover, .later:hover { background: #2c2c2c; color: #fff; }
+    .chip { background: #1e1e1e; color: #ddd; border-color: #3a3a3a; }
+    .chip:hover { border-color: #fff; }
+    .chip.on { background: #fff; color: #111; border-color: #fff; }
+    .save { background: #fff; color: #111; }
+    .save:hover { background: #ddd; }
+    .save.done { background: #2ea043; color: #fff; }
+    .later { color: #aaa; }
+    .msg { color: #ff7b72; }
+    .msg.ok { color: #3fb950; }
+  }
+`;
+
+// Small helper: make an element with a class and some text.
+function make(tag, className, text) {
+  const el = document.createElement(tag);
+  if (className) el.className = className;
+  if (text) el.textContent = text;
+  return el;
 }
 
-const saveButton = document.createElement("button");
-saveButton.textContent = "Save";
-saveButton.style.cssText =
-  "padding:6px 14px;border:0;border-radius:6px;background:#111;color:#fff;cursor:pointer;";
+const card = make("div", "card");
 
-const closeButton = document.createElement("button");
-closeButton.textContent = "Not now";
-closeButton.style.cssText =
-  "padding:6px 10px;margin-left:6px;border:0;background:none;color:#555;cursor:pointer;";
+const head = make("div", "head");
+const icon = document.createElement("img");
+icon.src = chrome.runtime.getURL("icons/icon-48.png");
+icon.alt = "";
+const headText = make("div", "text");
+const title = make("div", "title", "Save this prompt?");
+const meta = make("div", "meta");
+headText.append(title, meta);
+const closeButton = make("button", "x", "×");
+closeButton.title = "Not now";
+head.append(icon, headText, closeButton);
 
-const message = document.createElement("div");
-message.style.cssText = "margin-top:8px;font-size:13px;";
+const label = make("div", "label", "Category");
+const chips = make("div", "chips");
+let category = CATEGORIES[0]; // the category picked right now
+for (const name of CATEGORIES) {
+  const chip = make("button", "chip", name);
+  if (name === category) chip.classList.add("on");
+  chip.addEventListener("click", () => {
+    category = name;
+    for (const c of chips.children) c.classList.toggle("on", c === chip);
+  });
+  chips.appendChild(chip);
+}
 
-saveBox.append(title, categoryMenu, saveButton, closeButton, message);
+const row = make("div", "row");
+const saveButton = make("button", "save", "Save prompt");
+const laterButton = make("button", "later", "Not now");
+row.append(saveButton, laterButton);
 
-// Show the box. Some sites redraw the whole page and throw out anything we added,
-// so we put the box back on the page every time we show it.
-function showSaveBox() {
-  if (!document.body.contains(saveBox)) {
-    document.body.appendChild(saveBox);
-  }
-  if (saveBox.style.display === "none") {
+const message = make("div", "msg");
+
+card.append(head, label, chips, row, message);
+shadow.append(style, card);
+
+// Show the card. Some sites redraw the whole page and throw out anything we added,
+// so we put the card back on the page every time we show it.
+function showCard(words) {
+  meta.textContent = words + " words · " + location.hostname;
+  if (!document.body.contains(host)) {
     message.textContent = "";
-    saveBox.style.display = "block";
-    console.log("[AI Prompt Library] showing save box");
+    saveButton.textContent = "Save prompt";
+    saveButton.classList.remove("done");
+    document.body.appendChild(host);
   }
+}
+
+function hideCard() {
+  host.remove();
 }
 
 // ---------- Watching the prompt box ----------
@@ -78,23 +153,36 @@ function showSaveBox() {
 let lastBox = null; // the typing box we last counted, so Save knows which text to save
 let dismissed = false; // true after "Not now", until the prompt drops back to 50 words or fewer
 
+// Find the box being typed in.
+// First try the element that has the cursor. Some sites hide their box inside a
+// shadow root, so we look inside those too. If that fails, use the element the
+// typing event came from, or the typing box it sits inside.
+function findTypingBox(event) {
+  let el = document.activeElement;
+  while (el && el.shadowRoot && el.shadowRoot.activeElement) {
+    el = el.shadowRoot.activeElement;
+  }
+  if (isTypingBox(el)) return el;
+
+  const target = event.composedPath ? event.composedPath()[0] : event.target;
+  if (target && target.closest) {
+    return target.closest("textarea, [contenteditable]:not([contenteditable='false'])");
+  }
+  return null;
+}
+
 // Runs after each keystroke: count the words in the box that has the cursor,
-// then show or hide the save box.
-function checkBox() {
-  const box = document.activeElement; // the element that has the cursor
-  if (!isTypingBox(box) || saveBox.contains(box)) return;
+// then show or hide the card.
+function checkBox(event) {
+  const box = findTypingBox(event);
+  if (!box || host.contains(box) || shadow.contains(box)) return; // ignore clicks inside our card
   lastBox = box;
 
   const words = countWords(getText(box));
-  console.log("[AI Prompt Library] words:", words);
   if (words > MIN_WORDS && !dismissed) {
-    try {
-      showSaveBox();
-    } catch (error) {
-      console.log("[AI Prompt Library] could not show save box:", error);
-    }
+    showCard(words);
   } else {
-    saveBox.style.display = "none";
+    hideCard();
     if (words <= MIN_WORDS) dismissed = false;
   }
 }
@@ -107,12 +195,17 @@ document.addEventListener("keyup", checkBox, true);
 
 // ---------- Saving ----------
 
+function showMessage(text, ok) {
+  message.textContent = text;
+  message.classList.toggle("ok", ok);
+}
+
 async function savePrompt() {
   const text = lastBox ? getText(lastBox).trim() : "";
 
   // Refuse an empty prompt.
   if (!text) {
-    message.textContent = "Nothing to save.";
+    showMessage("Nothing to save.", false);
     return;
   }
 
@@ -123,31 +216,35 @@ async function savePrompt() {
 
     // Refuse a prompt that is already saved, word for word.
     if (prompts.some((p) => p.text === text)) {
-      message.textContent = "Already saved.";
+      showMessage("Already saved.", false);
       return;
     }
 
     prompts.push({
       id: Date.now(),
       text: text,
-      category: categoryMenu.value,
+      category: category,
       site: location.hostname,
       date: new Date().toISOString(),
     });
     await chrome.storage.local.set({ prompts: prompts });
-    message.textContent = "Saved to " + categoryMenu.value + ".";
+    saveButton.textContent = "Saved ✓";
+    saveButton.classList.add("done");
+    showMessage("Saved to " + category + ".", true);
   } catch (error) {
     // Happens when the extension was reloaded but this page was not refreshed.
-    message.textContent = "Could not save. Refresh the page and try again.";
+    showMessage("Could not save. Refresh the page and try again.", false);
     console.error("[AI Prompt Library]", error);
   }
 }
 
 saveButton.addEventListener("click", savePrompt);
 
-closeButton.addEventListener("click", () => {
+function notNow() {
   dismissed = true;
-  saveBox.style.display = "none";
-});
+  hideCard();
+}
+closeButton.addEventListener("click", notNow);
+laterButton.addEventListener("click", notNow);
 
 console.log("[AI Prompt Library] version", chrome.runtime.getManifest().version, "loaded on", location.hostname);
