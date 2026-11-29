@@ -3,19 +3,35 @@
 * { box-sizing: border-box; }
 
 body {
-  width: 380px;
-  max-height: 560px;
+  width: 400px;
+  max-height: 580px;
   margin: 0;
   padding: 14px;
   background: #fff;
   color: #111;
   font: 14px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif;
 }
+/* In the side panel, fill the panel instead of the fixed popup size. */
+body.panel { width: auto; max-height: none; }
 
 header { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
 header img { width: 36px; height: 36px; border-radius: 9px; background: #f4f4f4; padding: 3px; }
+.grow { flex: 1; min-width: 0; }
 h1 { margin: 0; font-size: 16px; font-weight: 650; }
 #count { margin: 0; font-size: 12px; color: #777; }
+
+button {
+  border: 1px solid #ddd; border-radius: 8px; padding: 5px 10px; cursor: pointer;
+  background: #fff; color: #111; font: inherit; font-size: 12px;
+}
+button:hover { border-color: #111; }
+button.primary, form button, .note button, #exportButton, #importButton {
+  background: #111; color: #fff; border-color: #111; font-weight: 600;
+}
+button.primary:hover, form button:hover { background: #333; }
+button.ghost { background: none; color: #555; }
+button.danger:hover { border-color: #b42318; color: #b42318; }
+button[hidden] { display: none; }
 
 .note {
   margin: 0 0 12px; padding: 8px 10px; border-radius: 9px;
@@ -23,61 +39,73 @@ h1 { margin: 0; font-size: 16px; font-weight: 650; }
   display: flex; align-items: center; justify-content: space-between; gap: 8px;
 }
 .note[hidden] { display: none; }
-.note button, form button {
-  flex: none; border: 0; border-radius: 8px; padding: 6px 10px; cursor: pointer;
-  background: #111; color: #fff; font: inherit; font-size: 12px; font-weight: 600;
-}
 
-details { margin-bottom: 12px; font-size: 13px; }
+.filters { display: grid; gap: 8px; margin-bottom: 12px; }
+.row { display: flex; gap: 8px; }
+input, select, textarea {
+  width: 100%; padding: 8px 10px; border: 1px solid #ddd; border-radius: 9px;
+  background: #fff; color: #111; font: inherit; font-size: 13px;
+}
+input:focus, select:focus, textarea:focus { outline: none; border-color: #111; }
+textarea { resize: vertical; }
+
+details { margin-bottom: 10px; font-size: 13px; }
 summary { cursor: pointer; color: #555; margin-bottom: 8px; }
 .cats { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
 .cat {
   display: inline-flex; align-items: center; gap: 2px; padding: 3px 4px 3px 10px;
   border: 1px solid #ddd; border-radius: 999px; font-size: 12px;
 }
-.cat button { border: 0; background: none; color: #999; cursor: pointer; font-size: 14px; line-height: 1; padding: 0 4px; }
+.cat button { border: 0; background: none; color: #999; font-size: 14px; line-height: 1; padding: 0 4px; }
 .cat button:hover { color: #b42318; }
 .msg { margin: 6px 0 0; font-size: 12px; color: #777; min-height: 16px; }
-
-.filters { display: grid; gap: 8px; margin-bottom: 12px; }
-.row { display: flex; gap: 8px; }
-input, select {
-  width: 100%; padding: 8px 10px; border: 1px solid #ddd; border-radius: 9px;
-  background: #fff; color: #111; font: inherit; font-size: 13px;
-}
-input:focus, select:focus { outline: none; border-color: #111; }
 
 .empty { color: #777; font-size: 13px; text-align: center; padding: 24px 12px; margin: 0; }
 
 ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+li { border: 1px solid #e6e6e6; border-radius: 12px; padding: 10px 12px; }
+li:hover { border-color: #bbb; }
+li.editing { display: grid; gap: 8px; border-color: #111; }
 
-li {
-  border: 1px solid #e6e6e6; border-radius: 12px; padding: 10px 12px; cursor: pointer;
-}
-li:hover { border-color: #111; }
-
+.top { display: flex; gap: 8px; align-items: flex-start; }
 .text {
-  margin: 0 0 8px; font-size: 13px; white-space: pre-wrap;
-  /* show the first 3 lines only */
+  flex: 1; margin: 0 0 6px; font-size: 13px; white-space: pre-wrap; cursor: pointer;
+  /* show the first 3 lines; click to show all */
   display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
 }
+.text.open { display: block; }
+.star { border: 0; background: none; padding: 0 2px; font-size: 18px; line-height: 1; color: #bbb; }
+.star.on { color: #e3a008; }
+.star:hover { color: #e3a008; }
 
-.meta { display: flex; align-items: center; gap: 6px; font-size: 11px; color: #777; }
+.noteText { margin: 0 0 6px; font-size: 12px; color: #555; font-style: italic; }
+
+.meta { display: flex; align-items: center; gap: 6px; font-size: 11px; color: #777; margin-bottom: 8px; }
 .tag { background: #111; color: #fff; border-radius: 999px; padding: 2px 8px; font-weight: 600; }
-.copied { margin-left: auto; color: #1a7f37; font-weight: 600; }
+
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.actions a { font-size: 12px; color: #111; }
+.status { margin-left: auto; font-size: 11px; color: #1a7f37; font-weight: 600; }
 
 @media (prefers-color-scheme: dark) {
   body { background: #1e1e1e; color: #f2f2f2; }
   header img { background: #fff; }
-  #count, .meta, .empty { color: #9a9a9a; }
+  #count, .meta, .empty, .msg { color: #9a9a9a; }
+  button { background: #1e1e1e; color: #f2f2f2; border-color: #3a3a3a; }
+  button:hover { border-color: #fff; }
+  button.primary, form button, .note button, #exportButton, #importButton { background: #fff; color: #111; border-color: #fff; }
+  button.primary:hover, form button:hover { background: #ddd; }
+  button.ghost { background: none; color: #aaa; }
   .note { background: #3a2f10; color: #f0d58a; }
-  .note button, form button { background: #fff; color: #111; }
   summary { color: #aaa; }
   .cat { border-color: #3a3a3a; }
-  input, select { background: #1e1e1e; color: #f2f2f2; border-color: #3a3a3a; }
-  input:focus, select:focus { border-color: #fff; }
+  input, select, textarea { background: #1e1e1e; color: #f2f2f2; border-color: #3a3a3a; }
+  input:focus, select:focus, textarea:focus { border-color: #fff; }
   li { border-color: #333; }
-  li:hover { border-color: #fff; }
+  li:hover { border-color: #555; }
+  li.editing { border-color: #fff; }
+  .noteText { color: #bbb; }
   .tag { background: #fff; color: #111; }
-  .copied { color: #3fb950; }
+  .actions a { color: #f2f2f2; }
+  .status { color: #3fb950; }
 }

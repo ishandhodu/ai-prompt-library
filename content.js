@@ -1,7 +1,9 @@
 // Runs on the five AI sites in manifest.json, and on any site you turn on from the popup.
 // shared.js loads first, so DEFAULT_CATEGORIES and loadCategories() are available here.
-// Watches the box you type in. Once a prompt is over 50 words, it shows a
-// "Save this prompt?" card. Saving stores the prompt in chrome.storage.local.
+// Watches the box you type in. Once a prompt is over 50 words (or when you press the
+// shortcut), it shows a "Save this prompt?" card. Saving stores the prompt in
+// chrome.storage.local. It also puts a saved prompt into the prompt box when you click
+// Use in the library.
 
 const MIN_WORDS = 50; // the card appears when a prompt has MORE than this many words
 
@@ -58,6 +60,12 @@ style.textContent = `
   }
   .chip:hover { border-color: #111; }
   .chip.on { background: #111; color: #fff; border-color: #111; }
+  .note {
+    width: 100%; box-sizing: border-box; margin: -4px 0 12px; padding: 7px 10px;
+    border: 1px solid #ddd; border-radius: 9px; background: #fff; color: #111;
+    font: inherit; font-size: 13px;
+  }
+  .note:focus { outline: none; border-color: #111; }
   .row { display: flex; gap: 8px; }
   .save {
     flex: 1; border: 0; border-radius: 9px; padding: 9px 12px; cursor: pointer;
@@ -78,6 +86,8 @@ style.textContent = `
     .chip { background: #1e1e1e; color: #ddd; border-color: #3a3a3a; }
     .chip:hover { border-color: #fff; }
     .chip.on { background: #fff; color: #111; border-color: #fff; }
+    .note { background: #1e1e1e; color: #f2f2f2; border-color: #3a3a3a; }
+    .note:focus { border-color: #fff; }
     .save { background: #fff; color: #111; }
     .save:hover { background: #ddd; }
     .save.done { background: #2ea043; color: #fff; }
@@ -135,6 +145,12 @@ chrome.storage.onChanged.addListener((changes) => {
   if (changes.categories) drawChips(changes.categories.newValue || DEFAULT_CATEGORIES);
 });
 
+// Optional note about what the prompt made, saved with it.
+const noteInput = document.createElement("input");
+noteInput.className = "note";
+noteInput.placeholder = "What did it make? (optional)";
+noteInput.maxLength = 200;
+
 const row = make("div", "row");
 const saveButton = make("button", "save", "Save prompt");
 const laterButton = make("button", "later", "Not now");
@@ -142,8 +158,14 @@ row.append(saveButton, laterButton);
 
 const message = make("div", "msg");
 
-card.append(head, label, chips, row, message);
+card.append(head, label, chips, noteInput, row, message);
 shadow.append(style, card);
+
+// Keep keystrokes in the note box to ourselves, so the site does not grab them
+// and move the cursor back to its own prompt box.
+for (const type of ["keydown", "keyup", "keypress", "input"]) {
+  card.addEventListener(type, (event) => event.stopPropagation());
+}
 
 // Show the card. It goes on the <html> element, not <body>: sites like ChatGPT redraw
 // <body> after loading and throw out anything we added there, which made the card
@@ -152,6 +174,7 @@ function showCard(words) {
   meta.textContent = words + " words · " + location.hostname;
   if (!host.isConnected) {
     message.textContent = "";
+    noteInput.value = "";
     saveButton.textContent = "Save prompt";
     saveButton.classList.remove("done");
     document.documentElement.appendChild(host);
@@ -160,12 +183,14 @@ function showCard(words) {
 
 function hideCard() {
   host.remove();
+  forced = false;
 }
 
 // ---------- Watching the prompt box ----------
 
 let lastBox = null; // the typing box we last counted, so Save knows which text to save
 let dismissed = false; // true after "Not now", until the prompt drops back to 50 words or fewer
+let forced = false; // true when the shortcut opened the card, so it stays open under 50 words
 
 // Find the box being typed in.
 // First try the element that has the cursor. Some sites hide their box inside a
@@ -193,7 +218,9 @@ function checkBox(event) {
   lastBox = box;
 
   const words = countWords(getText(box));
-  if (words > MIN_WORDS && !dismissed) {
+  if (forced && words > 0) {
+    showCard(words); // opened by the shortcut: stay open while there is text
+  } else if (words > MIN_WORDS && !dismissed) {
     showCard(words);
   } else {
     hideCard();
@@ -234,14 +261,20 @@ async function savePrompt() {
       return;
     }
 
+    const id = Date.now();
     prompts.push({
-      id: Date.now(),
+      id: id,
       text: text,
       category: category,
       site: location.hostname,
       date: new Date().toISOString(),
+      note: noteInput.value.trim(),
+      url: location.href, // the chat this prompt came from
+      favorite: false,
+      uses: 0,
     });
     await chrome.storage.local.set({ prompts: prompts });
+    watchForChatLink(id);
     saveButton.textContent = "Saved ✓";
     saveButton.classList.add("done");
     showMessage("Saved to " + category + ".", true);
@@ -254,11 +287,98 @@ async function savePrompt() {
 
 saveButton.addEventListener("click", savePrompt);
 
+// In a new chat, the address is just the site's home page until you send the prompt;
+// then the site gives the chat its own address. For two minutes after saving, watch
+// for that change and update the saved link, so "Open chat" goes to the right chat.
+function watchForChatLink(id) {
+  const savedAt = location.href;
+  let checks = 0;
+  const timer = setInterval(async () => {
+    checks++;
+    if (checks > 120) return clearInterval(timer);
+    if (location.href === savedAt) return;
+    clearInterval(timer);
+    try {
+      const stored = await chrome.storage.local.get({ prompts: [] });
+      const prompt = stored.prompts.find((p) => p.id === id);
+      if (prompt) {
+        prompt.url = location.href;
+        await chrome.storage.local.set({ prompts: stored.prompts });
+      }
+    } catch (error) {
+      console.log("[AI Prompt Library] could not update chat link:", error);
+    }
+  }, 1000);
+}
+
 function notNow() {
   dismissed = true;
   hideCard();
 }
 closeButton.addEventListener("click", notNow);
 laterButton.addEventListener("click", notNow);
+
+// ---------- Messages from the shortcut and the library ----------
+
+// Find the site's prompt box when we have not typed in it yet: the box with the
+// cursor, or else the first big typing box on the page.
+function findPromptBox() {
+  if (lastBox && lastBox.isConnected) return lastBox;
+  let el = document.activeElement;
+  while (el && el.shadowRoot && el.shadowRoot.activeElement) el = el.shadowRoot.activeElement;
+  if (isTypingBox(el) && !host.contains(el)) return el;
+  return document.querySelector("textarea, [contenteditable='true'], [contenteditable='']");
+}
+
+// Put text into the prompt box, replacing what is there.
+// execCommand("insertText") types it the way a person would, so sites built with
+// React or ProseMirror notice the change. If that fails, set the text directly.
+function insertIntoBox(box, text) {
+  box.focus();
+  if (box.tagName === "TEXTAREA" || box.tagName === "INPUT") {
+    box.select();
+  } else {
+    const range = document.createRange();
+    range.selectNodeContents(box);
+    const selection = window.getSelection();
+    selection.removeAllRanges();
+    selection.addRange(range);
+  }
+  const worked = document.execCommand("insertText", false, text);
+  if (!worked) {
+    if (box.tagName === "TEXTAREA" || box.tagName === "INPUT") box.value = text;
+    else box.textContent = text;
+    box.dispatchEvent(new Event("input", { bubbles: true }));
+  }
+  lastBox = box;
+}
+
+chrome.runtime.onMessage.addListener((msg, sender, reply) => {
+  // The Cmd+Shift+S shortcut (sent by background.js): show the card at any length.
+  if (msg.type === "show-save-card") {
+    const box = findPromptBox();
+    if (box) lastBox = box;
+    const words = box ? countWords(getText(box)) : 0;
+    forced = true;
+    dismissed = false;
+    showCard(words);
+    if (words === 0) showMessage("Nothing to save.", false);
+    reply({ ok: true });
+  }
+
+  // The Use button in the library: put the prompt into the prompt box.
+  if (msg.type === "insert") {
+    const box = findPromptBox();
+    if (!box) {
+      reply({ ok: false });
+    } else {
+      insertIntoBox(box, msg.text);
+      // It is already saved, so do not offer to save it again.
+      dismissed = true;
+      hideCard();
+      reply({ ok: true });
+    }
+  }
+});
 
 console.log("[AI Prompt Library] version", chrome.runtime.getManifest().version, "loaded on", location.hostname);

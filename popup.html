@@ -6,22 +6,24 @@
   <link rel="stylesheet" href="popup.css">
 </head>
 <body>
+  <!-- This page is both the popup (click the icon) and the side panel. popup.js tells them apart. -->
   <header>
     <img src="icons/icon-48.png" alt="">
-    <div>
+    <div class="grow">
       <h1>Prompt Library</h1>
       <p id="count">0 prompts</p>
     </div>
+    <button id="openPanel" class="ghost" title="Keep the library open beside the page">Open side panel</button>
   </header>
 
-  <!-- About the current tab: filled in by checkTab() in popup.js. -->
+  <!-- About the current tab: filled in by checkTab() in popup.js (popup only). -->
   <div id="site" class="note" hidden>
     <span id="siteText"></span>
     <button id="siteButton" hidden></button>
   </div>
 
   <div class="filters">
-    <input id="search" type="search" placeholder="Search prompts">
+    <input id="search" type="search" placeholder="Search prompts and notes">
     <div class="row">
       <select id="category"></select>
       <select id="date">
@@ -30,10 +32,14 @@
         <option value="7">Last 7 days</option>
         <option value="30">Last 30 days</option>
       </select>
+      <select id="sort">
+        <option value="newest">Newest</option>
+        <option value="used">Most used</option>
+      </select>
     </div>
   </div>
 
-  <details id="manage">
+  <details>
     <summary>Edit categories</summary>
     <div id="categoryList" class="cats"></div>
     <form id="addForm" class="row">
@@ -43,7 +49,17 @@
     <p id="categoryMsg" class="msg"></p>
   </details>
 
-  <p id="empty" class="empty" hidden>No prompts saved yet. Write a prompt over 50 words on ChatGPT, Claude, Perplexity, Gemini or ElevenLabs to save it.</p>
+  <details>
+    <summary>Backup</summary>
+    <div class="row">
+      <button id="exportButton">Export</button>
+      <button id="importButton">Import</button>
+      <input id="importFile" type="file" accept=".json,application/json" hidden>
+    </div>
+    <p id="backupMsg" class="msg"></p>
+  </details>
+
+  <p id="empty" class="empty" hidden>No prompts saved yet. Write a prompt over 50 words on ChatGPT, Claude, Perplexity, Gemini or ElevenLabs to save it, or press Cmd+Shift+S to save a shorter one.</p>
   <p id="nomatch" class="empty" hidden>No prompts match your search.</p>
 
   <ul id="list"></ul>
